@@ -5,8 +5,6 @@ import okhttp3.Request;
 import okhttp3.Response;
 import org.json.JSONArray;
 import org.json.JSONObject;
-
-
 import java.io.IOException;
 import java.util.*;
 
@@ -25,7 +23,7 @@ public class DogApiBreedFetcher implements BreedFetcher {
      * @throws BreedNotFoundException if the breed does not exist (or if the API call fails for any reason)
      */
     @Override
-    public List<String> getSubBreeds(String breed) {
+    public List<String> getSubBreeds(String breed) throws BreedNotFoundException {
         List<String> sub_breeds = new ArrayList<>();
         String url = "https://dog.ceo/api/breed/" + breed + "/list";
         Request request = new Request.Builder()
@@ -37,7 +35,7 @@ public class DogApiBreedFetcher implements BreedFetcher {
                 JSONObject json = new JSONObject(jsonData);  // jsonData is the JSON string
                 String status = json.getString("status");   // "success"
                 if (!status.equals("success")) {
-                    throw new BreedNotFoundException("Breed not found or API returned an error for: " + breed);
+                    throw new BreedNotFoundException(breed);
                 }
                 JSONArray messageArray = json.getJSONArray("message");
                 for (int i = 0; i < messageArray.length(); i++) {
